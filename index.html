@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090d2b" />
+    <title>太陽系探險隊｜AI 宇宙教室</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand"><span class="brand-icon">🚀</span><div><strong>太陽系探險隊</strong><small>AI 宇宙教室</small></div></div>
+        <div class="score">⭐ <span id="total-stars">0</span> / 24</div>
+      </header>
+      <main>
+        <section class="intro">
+          <p class="eyebrow">WELCOME, SPACE EXPLORER</p>
+          <h1>準備好探索八大行星了嗎？</h1>
+          <p>點選一顆行星，開始你的宇宙冒險！拖曳可以旋轉星空，滾輪可以縮放。</p>
+        </section>
+        <section class="space-panel">
+          <div id="scene" aria-label="可互動的 3D 太陽系"></div>
+          <div class="scene-hint">🖱️ 拖曳旋轉・滾輪縮放・點擊行星探索</div>
+          <div class="planet-legend" id="planet-legend"></div>
+        </section>
+        <section class="mission-panel">
+          <div class="mission-copy"><span class="eyebrow">YOUR MISSION</span><h2>完成行星任務，收集星星！</h2><p>每個星球有 3 道小挑戰，答對一題就能獲得一顆星。</p></div>
+          <div class="progress-wrap"><div class="progress-label"><span>探索進度</span><strong id="progress-text">0 / 8 顆行星</strong></div><div class="progress"><span id="progress-bar"></span></div></div>
+        </section>
+      </main>
+      <div class="modal-backdrop hidden" id="planet-modal">
+        <section class="modal planet-modal">
+          <button class="close" id="close-modal" aria-label="關閉">×</button>
+          <div class="modal-kicker" id="planet-order">PLANET 01</div>
+          <h2 id="planet-title">水星</h2>
+          <p class="planet-fact" id="planet-fact"></p>
+          <div class="fact-chips" id="fact-chips"></div>
+          <div class="quiz-area">
+            <div class="quiz-heading"><span>🧩 行星小挑戰</span><span id="quiz-count">第 1 / 3 題</span></div>
+            <h3 id="question-text"></h3>
+            <div id="answers" class="answers"></div>
+            <p id="feedback" class="feedback" aria-live="polite"></p>
+            <button class="primary-btn hidden" id="next-question">下一題 →</button>
+          </div>
+        </section>
+      </div>
+      <div class="modal-backdrop hidden" id="ai-modal">
+        <section class="modal ai-modal">
+          <button class="close" id="close-ai" aria-label="關閉">×</button>
+          <div class="ai-title"><span class="guide-avatar">🤖</span><div><span class="eyebrow">AI SPACE GUIDE</span><h2>小星導遊</h2><small>可以問我任何行星問題！</small></div></div>
+          <div id="chat-log" class="chat-log"><div class="bubble bot">嗨！我是小星導遊 ✨ 你想知道哪一顆行星的秘密呢？</div></div>
+          <form id="chat-form" class="chat-form"><input id="chat-input" maxlength="300" placeholder="例如：為什麼火星是紅色的？" autocomplete="off" /><button class="primary-btn" type="submit">送出</button></form>
+          <p class="tiny-note">AI 回答可能有錯誤，歡迎和老師一起查證喔！</p>
+        </section>
+      </div>
+      <button class="ai-fab" id="open-ai">🤖 <span>問小星</span></button>
+      <footer>🌟 太陽系探險隊・一起用好奇心探索宇宙！</footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
