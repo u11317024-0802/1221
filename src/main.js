@@ -19,7 +19,7 @@ function renderCards(){const grid=$('#planet-grid');grid.innerHTML='';planets.fo
 // --- Three.js 3D observatory ---
 const host=$('#scene'),scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x142235,.009);
 const camera=new THREE.PerspectiveCamera(45,1,.1,180);camera.position.set(0,23,30);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);host.querySelector('.scene-loading')?.remove();
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=8;controls.maxDistance=58;controls.maxPolarAngle=Math.PI*.88;
 scene.add(new THREE.AmbientLight(0xcbd8e4,1.25));const sunLight=new THREE.PointLight(0xffd9a1,1100,100,1.4);scene.add(sunLight);
 const sunGroup=new THREE.Group();scene.add(sunGroup);
