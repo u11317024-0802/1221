@@ -1,78 +1,58 @@
-# 太陽系探險隊｜Gemini AI + Google Apps Script 版
+# 太陽系探險隊 V4｜溫柔系宇宙博物館
 
-這是可部署到 GitHub Pages 的 3D 八大行星學習遊戲，AI 後端使用 Google Apps Script (GAS)，Gemini API 金鑰保存在 GAS 指令碼屬性，不放進 GitHub 前端。
+以 Vite + Three.js 製作，可部署到 GitHub Pages。AI 功能透過既有 Google Apps Script Web App `/exec` 呼叫 Gemini；API Key 僅存於 GAS 的 Script Properties。
 
-## 先做：更新 GAS 後端
+## V4 功能
+- 真正的 Three.js 3D 太陽系：太陽、八大行星、土星光環、公轉軌道、程序生成表面紋理、星空、滑鼠拖曳旋轉與滾輪縮放。
+- 點擊太陽顯示太陽介紹；點擊行星或收藏卡片開啟獨立學習關卡。
+- 八大行星各有適齡介紹、特色、小知識、三題測驗。
+- 每答對一題獲得一顆星，每關最多三星；進度儲存在使用者目前的瀏覽器。
+- Gemini AI 產生每關三題；若 AI 暫時無法連線，自動使用內建題庫，遊戲仍可進行。
+- Gemini AI 小星導遊，使用繁體中文及國小三、四年級程度回答。
+- 響應式版面、低飽和色彩與減少動態效果偏好支援。
 
-你已經建立 GAS 專案並填好 `GEMINI_API_KEY`，請：
-
-1. 打開原本的 Google Apps Script 專案。
-2. 把本資料夾 `gas/Code.gs` 的完整內容，貼到 GAS 的 `Code.gs`，取代舊測試程式。
-3. 確認「專案設定 > 指令碼屬性」仍有 `GEMINI_API_KEY`。
-4. 點「部署 > 管理部署作業」。
-5. 點現有網頁應用程式旁的鉛筆圖示，版本選「新增版本」，再按「部署」。
-6. 複製網頁應用程式網址，確認結尾是 `/exec`。如果部署網址沒變，仍可沿用；若出現新網址，就使用新網址。
-
-網頁應用程式部署建議：
-- 執行身分：我
-- 存取權：所有人
-
-> 因為此端點允許匿名訪客呼叫，任何知道網址的人都可能消耗你的 Gemini 額度。請在 Google AI Studio / Google Cloud 設定可用的配額或預算提醒，並留意使用量。不要把 API 金鑰貼給任何人。
-
-## 再做：把 GAS 網址填入遊戲
-
-打開 `src/main.js`，在檔案最上方找到：
-
-```js
-const GAS_URL = '請在這裡貼上你的_GAS網頁應用程式_exec網址';
+## 專案結構
+```
+solar-explorer-v4/
+├─ .github/workflows/deploy.yml
+├─ gas/Code.gs
+├─ src/
+│  ├─ main.js
+│  ├─ planets.js
+│  └─ style.css
+├─ index.html
+├─ package.json
+├─ package-lock.json
+├─ vite.config.js
+└─ README.md
 ```
 
-把引號裡的文字替換成你的 GAS `/exec` 網址，例如：
+## 重要：既有 GAS 不需重建
+目前前端已沿用 V3 Repository 中找到的既有 GAS `/exec` 網址。網址只用來呼叫後端，不包含 API Key。請不要把 Gemini API Key 貼到 `src/main.js`、任何 `.env` 檔案或 GitHub。
 
-```js
-const GAS_URL = 'https://script.google.com/macros/s/你的部署識別碼/exec';
-```
+若你要更新 GAS 程式，請先確認現有 `GEMINI_API_KEY` Script Properties 仍在，再將 `gas/Code.gs` 貼到原本 Apps Script 的 `Code.gs`，並使用「部署 → 管理部署作業 → 編輯 → 新增版本 → 部署」。既有 Web App URL 若沒有改變，前端不必修改；若 GAS 產生新 `/exec` 網址，只需修改 `src/main.js` 最上方的 `GAS_URL`。
 
-只貼網址，不要貼 API 金鑰。
+> 注意：此專案沿用既有公開 JSONP Web App。任何知道 `/exec` 網址的人都可能呼叫 AI，請在 Google AI Studio / Cloud 留意 API 配額與用量；不要公開 API Key。
 
-## 上傳 GitHub Pages
+## Windows 本機預覽
+1. 安裝 Node.js 22 LTS（若電腦已安裝可略過）。
+2. 將 ZIP 解壓縮到容易找到的位置。
+3. 在資料夾空白處按住 Shift 並按滑鼠右鍵，選擇「在終端機中開啟」。
+4. 輸入 `npm install`，等待安裝完成。
+5. 輸入 `npm run dev`，用瀏覽器開啟終端機顯示的本機網址。
+6. 結束預覽時，在終端機按 `Ctrl + C`。
 
-1. 將整個資料夾內容上傳到 GitHub Repository 的 `main` 分支。
-2. 確認 `.github/workflows/deploy.yml` 也有上傳（GitHub 有時會隱藏 `.github` 資料夾）。
-3. Repository > Settings > Pages。
-4. Build and deployment 的 Source 選擇 **GitHub Actions**。
-5. 到 Actions 頁面等候部署完成，網站網址會顯示在 Pages 設定頁。
+## 部署到既有 GitHub Repository
+1. 先在 GitHub 將 Repository `u11317024-0802/1221` 下載備份，避免覆蓋舊版後無法還原。
+2. 解壓縮本 ZIP。將本專案內的所有檔案與資料夾上傳至 Repository 的 `main` 分支根目錄，包含 `.github` 隱藏資料夾；選擇覆蓋同名檔案。
+3. Repository → Settings → Pages，確認 Source 為 **GitHub Actions**。
+4. Repository → Actions，等待 `Deploy to GitHub Pages` 工作流程顯示綠色勾勾。
+5. 開啟 `https://u11317024-0802.github.io/1221/`，按 Ctrl + F5 強制重新整理。
 
-## 本機預覽（可選）
+## GAS API 格式
+- `?action=health&callback=...`：檢查服務。
+- `?action=quiz&planet=火星&callback=...`：回傳三道選擇題。
+- `?action=chat&planet=火星&question=...&callback=...`：回傳導遊回答。
 
-需要 Node.js 22 或更新的 LTS 版本：
-
-```bash
-npm install
-npm run dev
-```
-
-正式建置：
-
-```bash
-npm run build
-```
-
-## 功能
-
-- Three.js 互動式 3D 太陽系、八大行星、軌道和星空。
-- 點選行星閱讀適齡繁體中文知識。
-- 每顆行星 3 道內建小測驗，答對累積星星。
-- 小星導遊透過 GAS 呼叫 Gemini 回答問題。
-- GAS 後端另提供 `action=quiz` 的 AI 題目生成端點，方便後續接入關卡。
-
-## AI 題目生成端點
-
-目前遊戲先使用內建題目，確保沒有 AI 連線時仍可遊玩。GAS 已提供 JSONP `action=quiz&planet=火星` 端點；下一版可把 AI 題目接入關卡。此版已整合 AI 導遊對話。
-
-## 安全提醒
-
-- 不要將 Gemini API Key 寫進 `src/main.js`、`.env` 或 GitHub repository。
-- API Key 只放在 GAS 的 Script Properties：`GEMINI_API_KEY`。
-- JSONP 是為了讓靜態 GitHub Pages 可簡單讀取 GAS 回應；請勿用它傳送機密資料。此遊戲只傳送孩子輸入的問題和目前星球名稱。
-- 公開網站仍可能被濫用。上線前應設定 Gemini API 配額、監控使用量，必要時再加上驗證碼或更嚴格的存取限制。
+## 測試提醒
+建置：`npm run build`。測試 3D、行星點擊、太陽資訊、八關題目、三星進度與 AI 功能。AI 服務需由原本 GAS Web App 與 Gemini 配額正常運作才能完成線上呼叫；離線題庫可在 AI 不通時提供備援。
