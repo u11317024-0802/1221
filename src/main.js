@@ -19,7 +19,10 @@ function renderCards(){const grid=$('#planet-grid');grid.innerHTML='';planets.fo
 // --- Three.js 3D observatory ---
 const host=$('#scene'),scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x142235,.009);
 const camera=new THREE.PerspectiveCamera(45,1,.1,180);camera.position.set(0,23,30);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.domElement.style.touchAction='none';renderer.domElement.style.pointerEvents='auto';host.appendChild(renderer.domElement);
+// Remove the decorative loading layer as soon as the WebGL canvas is ready.
+// Leaving it in place covers the canvas and blocks OrbitControls/tap events.
+host.querySelector('.scene-loading')?.remove();
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=8;controls.maxDistance=58;controls.maxPolarAngle=Math.PI*.88;
 scene.add(new THREE.AmbientLight(0xcbd8e4,1.25));const sunLight=new THREE.PointLight(0xffd9a1,1100,100,1.4);scene.add(sunLight);
 const sunGroup=new THREE.Group();scene.add(sunGroup);
@@ -106,6 +109,6 @@ function callGas(action,params={}){return new Promise((resolve,reject)=>{if(!GAS
 // --- AI space guide ---
 function openGuide(){$('#guide-panel').classList.remove('hidden');$('#chat-input').focus();}$('#open-guide').addEventListener('click',openGuide);$('#open-guide-bottom').addEventListener('click',openGuide);$('#close-guide').addEventListener('click',()=>$('#guide-panel').classList.add('hidden'));
 function addBubble(text,who){const el=document.createElement('div');el.className=`chat-bubble ${who}`;el.textContent=text;$('#chat-log').appendChild(el);$('#chat-log').scrollTop=$('#chat-log').scrollHeight;return el;}
-async function sendQuestion(question){if(!question.trim())return;addBubble(question,'user');$('#chat-input').value='';const pending=addBubble('小星正在翻閱宇宙手冊…','guide');const activeName=planets[activePlanet]?.name||'太陽系';try{const result=await callGas('chat',{question,planet:activeName});pending.textContent=result.answer||'小星沒有傳回回答內容。';}catch(error){console.error('小星連線錯誤：',error);pending.textContent='診斷訊息：'+(error.message||'未知錯誤');}}
+async function sendQuestion(question){if(!question.trim())return;addBubble(question,'user');$('#chat-input').value='';const pending=addBubble('小星正在翻閱宇宙手冊…','guide');const activeName=planets[activePlanet]?.name||'太陽系';try{const result=await callGas('chat',{question,planet:activeName});pending.textContent=result.answer;}catch{pending.textContent='抱歉，我現在暫時連不上宇宙通訊站。你可以稍後再試，或先到行星收藏室探索內建知識！';}}
 $('#chat-form').addEventListener('submit',e=>{e.preventDefault();sendQuestion($('#chat-input').value);});document.querySelectorAll('.chat-suggestions button').forEach(b=>b.addEventListener('click',()=>sendQuestion(b.textContent)));
 updateScore();
