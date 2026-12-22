@@ -49,11 +49,25 @@ function openSun(){ $('#sun-modal').classList.remove('hidden'); }
 $('#close-sun').addEventListener('click',()=>$('#sun-modal').classList.add('hidden'));$('#sun-modal').addEventListener('click',e=>{if(e.target===$('#sun-modal'))$('#sun-modal').classList.add('hidden');});
 
 // JSONP bridge is retained for static GitHub Pages + existing GAS deployment.
-function callGas(action,params={}){return new Promise((resolve,reject)=>{if(!GAS_URL.startsWith('https://script.google.com/macros/s/')||!GAS_URL.endsWith('/exec'))return reject(new Error('GAS 網址尚未設定。'));const callback=`solarCallback_${Date.now()}_${Math.floor(Math.random()*1e6)}`,script=document.createElement('script');let settled=false;const timer=setTimeout(()=>finish(new Error('連線逾時，請稍後再試。')),25000);function finish(err,data){if(settled)return;settled=true;clearTimeout(timer);delete window[callback];script.remove();err?reject(err):resolve(data);}window[callback]=data=>{if(!data||data.ok!==true)finish(new Error(data?.error||'AI 服務暫時無法使用。'));else finish(null,data);};const query=new URLSearchParams({action,callback,...params});script.src=`${GAS_URL}?${query}`;script.onerror=()=>finish(new Error('無法連接 GAS。'));document.body.appendChild(script);});}
+function callGas(action,params={}){return new Promise((resolve,reject)=>{if(!GAS_URL.startsWith('https://script.google.com/macros/s/')||!GAS_URL.endsWith('/exec'))return reject(new Error('GAS 網址尚未設定。'));const callback=`solarCallback_${Date.now()}_${Math.floor(Math.random()*1e6)}`,script=document.createElement('script');let settled=false;const timer=setTimeout(()=>finish(new Error('連線逾時，請稍後再試。')),25000);function finish(err,data){if(settled)return;settled=true;clearTimeout(timer);delete window[callback];script.remove();err?reject(err):resolve(data);}window[callback]=data=>{if(!data||data.ok!==true)finish(new Error(data?.error||'AI 服務暫時無法使用。'));else finish(null,data);};const query=new URLSearchParams({action,callback,...params});async function sendQuestion(question) {
+  if (!question.trim()) return;
 
-// --- AI space guide ---
-function openGuide(){$('#guide-panel').classList.remove('hidden');$('#chat-input').focus();}$('#open-guide').addEventListener('click',openGuide);$('#open-guide-bottom').addEventListener('click',openGuide);$('#close-guide').addEventListener('click',()=>$('#guide-panel').classList.add('hidden'));
-function addBubble(text,who){const el=document.createElement('div');el.className=`chat-bubble ${who}`;el.textContent=text;$('#chat-log').appendChild(el);$('#chat-log').scrollTop=$('#chat-log').scrollHeight;return el;}
-async function sendQuestion(question){if(!question.trim())return;addBubble(question,'user');$('#chat-input').value='';const pending=addBubble('小星正在翻閱宇宙手冊…','guide');const activeName=planets[activePlanet]?.name||'太陽系';try{const result=await callGas('chat',{question,planet:activeName});pending.textContent=result.answer;}catch{pending.textContent='抱歉，我現在暫時連不上宇宙通訊站。你可以稍後再試，或先到行星收藏室探索內建知識！';}}
-$('#chat-form').addEventListener('submit',e=>{e.preventDefault();sendQuestion($('#chat-input').value);});document.querySelectorAll('.chat-suggestions button').forEach(b=>b.addEventListener('click',()=>sendQuestion(b.textContent)));
-updateScore();
+  addBubble(question, 'user');
+  $('#chat-input').value = '';
+
+  const pending = addBubble('小星正在翻閱宇宙手冊…', 'guide');
+  const activeName = planets[activePlanet]?.name || '太陽系';
+
+  try {
+    const result = await callGas('chat', {
+      question,
+      planet: activeName
+    });
+
+    pending.textContent = result.answer || '小星沒有傳回回答內容。';
+
+  } catch (error) {
+    console.error('小星連線錯誤：', error);
+    pending.textContent = '診斷訊息：' + (error.message || '未知錯誤');
+  }
+}
