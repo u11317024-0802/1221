@@ -19,7 +19,7 @@ function renderCards(){const grid=$('#planet-grid');grid.innerHTML='';planets.fo
 // --- Three.js 3D observatory ---
 const host=$('#scene'),scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x142235,.009);
 const camera=new THREE.PerspectiveCamera(45,1,.1,180);camera.position.set(0,23,30);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.domElement.style.touchAction='none';renderer.domElement.style.pointerEvents='auto';host.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.domElement.style.touchAction='none';renderer.domElement.style.pointerEvents='auto';host.appendChild(renderer.domElement);host.querySelector('.scene-loading')?.remove();
 // Remove the decorative loading layer as soon as the WebGL canvas is ready.
 // Leaving it in place covers the canvas and blocks OrbitControls/tap events.
 host.querySelector('.scene-loading')?.remove();
