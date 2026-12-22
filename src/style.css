@@ -42,3 +42,7 @@ footer{border-color:#e0e3eb;color:#8b96a7}footer>span i{color:#b17e9c}.footer-br
 #scene{touch-action:none;isolation:isolate}
 #scene canvas{position:relative;z-index:1;pointer-events:auto;touch-action:none}
 #scene .scene-loading{pointer-events:none}
+
+/* Solar-system mode switch */
+.scene-modebar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:#ffffff7a;border-bottom:1px solid #dce3ed;color:#78869a;font-size:11px}.mode-switch{display:flex;gap:5px;padding:4px;background:#e9edf4;border:1px solid #dce2eb;border-radius:24px}.mode-button{border:0;border-radius:20px;padding:8px 15px;background:transparent;color:#718096;font-size:12px;cursor:pointer;transition:.2s}.mode-button.active{background:#d9b6ca;color:#514454;box-shadow:0 2px 8px #8e91a522;font-weight:700}.mode-button:focus-visible{outline:2px solid #ad7c9a;outline-offset:2px}
+@media(max-width:560px){.scene-modebar{align-items:flex-start;flex-direction:column}.mode-button{padding:8px 13px}#mode-description{line-height:1.6}}

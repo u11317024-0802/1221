@@ -19,7 +19,7 @@ function renderCards(){const grid=$('#planet-grid');grid.innerHTML='';planets.fo
 // --- Three.js 3D observatory ---
 const host=$('#scene'),scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x142235,.009);
 const camera=new THREE.PerspectiveCamera(45,1,.1,180);camera.position.set(0,23,30);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.domElement.style.touchAction='none';renderer.domElement.style.pointerEvents='auto';host.appendChild(renderer.domElement);host.querySelector('.scene-loading')?.remove();
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.domElement.style.touchAction='none';renderer.domElement.style.pointerEvents='auto';host.appendChild(renderer.domElement);
 // Remove the decorative loading layer as soon as the WebGL canvas is ready.
 // Leaving it in place covers the canvas and blocks OrbitControls/tap events.
 host.querySelector('.scene-loading')?.remove();
@@ -85,11 +85,36 @@ function makeTexture(base,seed=1,kind='rock',planetName=''){
 }
 const starGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<2100;i++)starPos.push((Math.random()-.5)*115,(Math.random()-.5)*72,(Math.random()-.5)*115);starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xd9e1e6,size:.105,transparent:true,opacity:.8,sizeAttenuation:true})));
 const planetObjects=[];const ringMeshes=[];
-planets.forEach((p,i)=>{const orbit=new THREE.Mesh(new THREE.RingGeometry(p.orbit-.009,p.orbit+.009,180),new THREE.MeshBasicMaterial({color:0x9aabb7,transparent:true,opacity:.2,side:THREE.DoubleSide}));orbit.rotation.x=-Math.PI/2;scene.add(orbit);const pivot=new THREE.Group();scene.add(pivot);const kinds=['rock','rock','earth','rock','gas','gas','gas','gas'];const mesh=new THREE.Mesh(new THREE.SphereGeometry(p.size,48,36),new THREE.MeshStandardMaterial({map:makeTexture(p.hex,i+3,kinds[i],p.name),roughness:.88,metalness:.01}));mesh.position.set(p.orbit,0,0);if(p.name==='天王星')mesh.rotation.z=Math.PI*.46;mesh.userData.planetIndex=i;pivot.add(mesh);planetObjects.push({pivot,mesh,data:p});if(p.name==='土星'){const ring=new THREE.Mesh(new THREE.RingGeometry(p.size*1.25,p.size*2.0,96),new THREE.MeshStandardMaterial({color:0xbcae91,roughness:.95,side:THREE.DoubleSide,transparent:true,opacity:.72}));ring.rotation.x=-Math.PI/2.35;ring.position.x=p.orbit;pivot.add(ring);ringMeshes.push(ring);}});
+// Mean orbital elements: semi-major axis (AU), eccentricity, sidereal orbital period (Earth years),
+// sidereal rotation period (Earth days). Values are rounded for an elementary-school model.
+const scienceData=[
+ {a:.3871,e:.2056,period:.2408,rotation:58.646},
+ {a:.7233,e:.0068,period:.6152,rotation:-243.025},
+ {a:1,e:.0167,period:1,rotation:.9973},
+ {a:1.5237,e:.0934,period:1.8808,rotation:1.02596},
+ {a:5.2028,e:.0489,period:11.862,rotation:.4135},
+ {a:9.5388,e:.0565,period:29.457,rotation:.444},
+ {a:19.1914,e:.0472,period:84.0168,rotation:-.7183},
+ {a:30.0611,e:.0086,period:164.8,rotation:.6713}
+];
+const distanceScale=.68; // scene units per AU; planet and Sun display sizes remain enlarged for visibility.
+let currentMode='explore';let simulatedSeconds=0;let lastFrameTime=null;
+function orbitPoints(a,e,segments=240){const pts=[];for(let j=0;j<segments;j++){const E=j/segments*Math.PI*2;pts.push(new THREE.Vector3(a*(Math.cos(E)-e),0,a*Math.sqrt(1-e*e)*Math.sin(E)));}return pts;}
+function makeOrbitLine(a,e,mode){const pts=mode==='science'?orbitPoints(a,e):Array.from({length:240},(_,j)=>new THREE.Vector3(a*Math.cos(j/240*Math.PI*2),0,a*Math.sin(j/240*Math.PI*2)));const geo=new THREE.BufferGeometry().setFromPoints(pts);return new THREE.LineLoop(geo,new THREE.LineBasicMaterial({color:0x9aabb7,transparent:true,opacity:.27}));}
+planets.forEach((p,i)=>{const orbit=makeOrbitLine(p.orbit,0,'explore');scene.add(orbit);const pivot=new THREE.Group();scene.add(pivot);const kinds=['rock','rock','earth','rock','gas','gas','gas','gas'];const mesh=new THREE.Mesh(new THREE.SphereGeometry(p.size,48,36),new THREE.MeshStandardMaterial({map:makeTexture(p.hex,i+3,kinds[i],p.name),roughness:.88,metalness:.01}));mesh.position.set(p.orbit,0,0);if(p.name==='天王星')mesh.rotation.z=Math.PI*.46;mesh.userData.planetIndex=i;pivot.add(mesh);planetObjects.push({pivot,mesh,data:p,orbit,ring:null});if(p.name==='土星'){const ring=new THREE.Mesh(new THREE.RingGeometry(p.size*1.25,p.size*2.0,96),new THREE.MeshStandardMaterial({color:0xbcae91,roughness:.95,side:THREE.DoubleSide,transparent:true,opacity:.72}));ring.rotation.x=-Math.PI/2.35;ring.position.x=p.orbit;pivot.add(ring);ringMeshes.push(ring);planetObjects[i].ring=ring;}});
 const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};new ResizeObserver(resize).observe(host);resize();
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
 renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};});renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5){down=null;return;}const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects([sun,...planetObjects.map(o=>o.mesh)]);if(hits.length){if(hits[0].object===sun)openSun();else openPlanet(hits[0].object.userData.planetIndex);}down=null;});
-function animate(t){requestAnimationFrame(animate);const time=t*.001;planetObjects.forEach(({pivot,mesh,data},i)=>{pivot.rotation.y+=data.speed*.0009;mesh.rotation.y+=.002+(i%3)*.0003;});sun.rotation.y+=.001;const pulse=1+Math.sin(time*1.5)*.025;sun.scale.setScalar(pulse);corona.scale.setScalar(1+Math.sin(time*1.5)*.035);controls.update();renderer.render(scene,camera);}requestAnimationFrame(animate);
+function solveKepler(meanAnomaly,e){let E=meanAnomaly;for(let k=0;k<7;k++)E-=(E-e*Math.sin(E)-meanAnomaly)/(1-e*Math.cos(E));return E;}
+function setMode(mode){currentMode=mode;document.querySelectorAll('.mode-button').forEach(b=>{const active=b.dataset.mode===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$('#mode-description').textContent=mode==='science'?'科學模擬：軌道距離、橢圓率與週期依天文數據設定；大小與時間倍率為教學呈現':'視覺化探索：行星大小、距離與速度經過調整';
+  planetObjects.forEach(({pivot,mesh,data,orbit,ring},i)=>{pivot.rotation.y=0;const d=scienceData[i];const a=mode==='science'?d.a*distanceScale:data.orbit;const e=mode==='science'?d.e:0;const replacement=makeOrbitLine(a,e,mode);scene.add(replacement);scene.remove(orbit);orbit.geometry.dispose();orbit.material.dispose();planetObjects[i].orbit=replacement;
+    if(ring)ring.position.x=a;
+    if(mode==='science'){sun.scale.setScalar(.11);corona.scale.setScalar(.11);halo.scale.set(2.8,2.8,1);mesh.scale.setScalar(.45);if(ring)ring.scale.setScalar(.45);}else{sun.scale.setScalar(1);corona.scale.setScalar(1);halo.scale.set(9,9,1);mesh.scale.setScalar(1);if(ring)ring.scale.setScalar(1);}
+  });
+}
+document.querySelectorAll('.mode-button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+function animate(t){requestAnimationFrame(animate);const time=t*.001;const dt=lastFrameTime===null?0:Math.min((t-lastFrameTime)*.001,.05);lastFrameTime=t;simulatedSeconds+=dt;planetObjects.forEach(({pivot,mesh,data},i)=>{if(currentMode==='science'){const d=scienceData[i];const mean=(simulatedSeconds/20)*(Math.PI*2/d.period);const E=solveKepler(mean%(Math.PI*2),d.e);const a=d.a*distanceScale;mesh.position.set(a*(Math.cos(E)-d.e),0,a*Math.sqrt(1-d.e*d.e)*Math.sin(E));if(planetObjects[i].ring)planetObjects[i].ring.position.copy(mesh.position);mesh.rotation.y+=dt*(Math.PI*2/(Math.abs(d.rotation)*120))*(d.rotation<0?-1:1);}
+    else{mesh.position.set(data.orbit,0,0);if(planetObjects[i].ring)planetObjects[i].ring.position.set(data.orbit,0,0);pivot.rotation.y+=data.speed*.0009;mesh.rotation.y+=.002+(i%3)*.0003;}});sun.rotation.y+=.001;const pulse=1+Math.sin(time*1.5)*.025;if(currentMode==='explore'){sun.scale.setScalar(pulse);corona.scale.setScalar(1+Math.sin(time*1.5)*.035);}controls.update();renderer.render(scene,camera);}requestAnimationFrame(animate);
 $('#reset-view').addEventListener('click',()=>{camera.position.set(0,23,30);controls.target.set(0,0,0);controls.update();});
 
 // --- Learning mission and 3-star quiz ---
